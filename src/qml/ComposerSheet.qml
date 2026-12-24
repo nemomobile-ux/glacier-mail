@@ -193,7 +193,7 @@ Page {
                 left: parent.left
                 right: parent.right
             }
-            color: "white"
+            color: "transparent"
         }
 
         Flickable {
