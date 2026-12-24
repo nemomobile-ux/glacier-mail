@@ -27,13 +27,8 @@ Page {
                 iconSource: "image://theme/refresh"
                 active: emailAgent.synchronizing
                 onClicked: {
-                    // TODO: a spinner in the PageHeader would be neat
-                    if (window.refreshInProgress == true) {
-                        emailAgent.cancelSync();
-                        window.refreshInProgress = false;
-                    } else {
+                    if (!emailAgent.synchronizing) {
                         emailAgent.synchronize(window.currentMailAccountId);
-                        window.refreshInProgress = true;
                     }
                 }
             },
