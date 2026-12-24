@@ -20,4 +20,4 @@ install(TARGETS emailnotificationd RUNTIME
 	DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 install(FILES emailnotificationd.desktop
-        DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/xdg/autostart/)
+        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/xdg/autostart/)
