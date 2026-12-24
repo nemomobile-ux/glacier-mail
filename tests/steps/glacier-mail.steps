@@ -41,6 +41,16 @@ js pageStack.push(Qt.resolvedUrl("ComposerSheet.qml"))
 waitfor pageStack.depth === 3 && !pageStack.busy
 # A page that fails to load is replaced by an error page titled "Error"
 expect pageStack.currentItem.headerTools.title === "New message"
+# Addresses typed in the To field become recipients at a comma, a space, or when the message is sent
+js __steps.item("recipientField").text = "charles@example.org, mary@example.org "
+expect __steps.item("composer").toModel.count === 2
+expect __steps.item("composer").toModel.get(1).email === "mary@example.org"
+js __steps.item("recipientField").text = "byron@example.org"
+js __steps.item("composer").completeEmailAddresses()
+expect __steps.item("composer").toModel.count === 3
+expect __steps.item("recipientField").text === ""
+js __steps.item("composer").subject = "Tea on Sunday"
+js __steps.item("textEditPane").text = "Would you like to come for tea on Sunday?"
 wait 1500
 shot 04-composer
 js pageStack.pop()
