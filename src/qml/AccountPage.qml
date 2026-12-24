@@ -31,13 +31,8 @@ Page {
                 active: emailAgent.synchronizing
 
                 onClicked: {
-                    if (window.refreshInProgress == true) {
-                        emailAgent.cancelSync();
-                        window.refreshInProgress = false;
-                    } else {
+                    if (!emailAgent.synchronizing) {
                         emailAgent.accountsSyncInbox();
-//                        emailAgent.accountsSyncAllFolders();
-                        window.refreshInProgress = true;
                     }
                 }
             },

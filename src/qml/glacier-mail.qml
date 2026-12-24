@@ -68,7 +68,6 @@ ApplicationWindow {
         id: emailAgent;
 
         onError: function(accountId, syncError) {
-            window.refreshInProgress = false;
 
             switch (syncError) {
             case EmailAgent.SyncFailed:
