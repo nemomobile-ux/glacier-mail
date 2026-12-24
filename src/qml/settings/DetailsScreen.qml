@@ -7,14 +7,14 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import QtQuick 2.6
-import QtQuick.Controls 1.0
-import QtQuick.Controls.Nemo 1.0
-import QtQuick.Controls.Styles.Nemo 1.0
+import QtQuick
+import QtQuick.Controls
+import Nemo
+import Nemo.Controls
 
 import "settings.js" as Settings
 
-import Nemo.Dialogs 1.0
+import Nemo.Dialogs
 
 Page {
     id: detailScreen
@@ -159,11 +159,11 @@ Page {
             }
             Connections {
                 target: emailAccount
-                onTestSucceeded: {
+                function onTestSucceeded() {
                     spinner.stop();
                     settingsPage.state = "ConfirmScreen";
                 }
-                onTestFailed: {
+                function onTestFailed() {
                     spinner.stop();
                     errorDialog.show();
                     emailAccount.remove();

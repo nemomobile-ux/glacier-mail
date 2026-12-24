@@ -1,7 +1,7 @@
 
 #include <QCoreApplication>
-#include <QMailStore>
-#include <mgconfitem.h>
+#include <mdconfitem.h>
+#include <qmailstore.h>
 
 class NotificationApp : public QCoreApplication {
     Q_OBJECT
@@ -12,5 +12,5 @@ private slots:
     void valueChanged();
 
 private:
-    MGConfItem* mSetting;
+    MDConfItem* mSetting;
 };
