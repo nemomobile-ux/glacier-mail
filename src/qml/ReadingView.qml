@@ -22,19 +22,12 @@ Page {
         showBackButton: true
     }
 
-    Connections {
-        target: messageListModel
-        onMessageDownloadCompleted: {
-            window.mailHtmlBody = messageListModel.htmlBody(window.currentMessageIndex);
-        }
-    }
-
     Flickable {
         id: flick
         anchors.fill: parent
 
         contentWidth: parent.width
-        contentHeight: contentItem.childrenRect.height
+        contentHeight: edit.y + edit.height
 
         Rectangle {
             id: fromRect

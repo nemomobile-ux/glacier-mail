@@ -26,6 +26,16 @@ shot 03-message
 js pageStack.pop()
 waitfor pageStack.depth === 2 && !pageStack.busy
 
+# The text of a message with a plain and an HTML part
+js __steps.item("messageList").itemAtIndex(0).clicked()
+waitfor pageStack.depth === 3 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Notes on the engine"
+expect __steps.item("edit").text === "Your notes are excellent."
+wait 1500
+shot 03-message-alternative
+js pageStack.pop()
+waitfor pageStack.depth === 2 && !pageStack.busy
+
 # A new message
 js pageStack.push(Qt.resolvedUrl("ComposerSheet.qml"))
 waitfor pageStack.depth === 3 && !pageStack.busy
