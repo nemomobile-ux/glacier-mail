@@ -50,16 +50,8 @@ Page {
     }
 
     Component.onCompleted: {
-        //mailFolderListModel.setAccountKey (currentMailAccountId);
         window.currentFolderId = emailAgent.inboxFolderId(currentMailAccountId);
-        //window.folderListViewTitle = currentAccountDisplayName + " Inbox";
-        //        folderServerCount = mailFolderListModel.folderServerCount(c);
-        for (var i = 0; i < mailFolderListModel.rowCount(); i++) {
-            if (mailFolderListModel.data(i, "folderId") === mailFolderListModel) {
-                folderServerCount = mailFolderListModel.data(i, "FolderServerCount");
-                break;
-            }
-        }
+        messageListModel.folderAccessor = emailAgent.accessorFromFolderId(window.currentFolderId);
         gettingMoreMessages = false;
     }
 
@@ -71,7 +63,6 @@ Page {
     property bool gettingMoreMessages: false
     property bool inSelectMode: false
     property int numOfSelectedMessages: 0
-    property int folderServerCount: 0
 
     ListModel {
         id: toModel
@@ -114,13 +105,11 @@ Page {
         cacheBuffer: height
         model: messageListModel
 
-        visible: !emailAgent.synchronizing
-
         footer: Item {
             id: getMoreMessageRect
             height: 90
             width: messageListView.width
-            visible: messageListView.count < folderServerCount
+            visible: messageListModel.canFetchMore
 
             Button {
                 anchors.verticalCenter: parent.verticalCenter
@@ -181,7 +170,6 @@ Page {
                     window.mailTimeStamp = timeStamp;
                     window.mailBody = body;
                     window.mailQuotedBody = quotedBody;
-                    window.mailHtmlBody = htmlBody;
                     window.mailAttachments = listOfAttachments;
                     window.numberOfMailAttachments = numberOfAttachments;
                     window.mailRecipients = recipients;
@@ -221,7 +209,7 @@ Page {
 
     Spinner{
         id: syncSpiner
-        visible: emailAgent.synchronizing
+        visible: emailAgent.synchronizing && messageListView.count === 0
         anchors.centerIn: parent
     }
 }
