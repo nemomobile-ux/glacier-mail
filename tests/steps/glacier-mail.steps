@@ -1,0 +1,100 @@
+# glacier-mail: the account list, the inbox, a message, the composer and the pages that add an account.
+# The mail store of the new home folder has one account with four messages (prepare-mail.cpp). Nothing is sent.
+js __window.width = 720
+js __window.height = 1440
+waitfor pageStack.depth === 1 && !pageStack.busy 20000
+waitfor mailAccountListModel.numberOfAccounts === 1 10000
+wait 1500
+shot 01-accounts
+
+# The inbox of the account
+js __steps.item("accountList").itemAtIndex(0).clicked()
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Example Inbox"
+waitfor __steps.item("messageList").count === 4
+expect __steps.item("messageList").itemAtIndex(0).label === "Augustus De Morgan"
+wait 1500
+shot 02-inbox
+
+# A plain text message
+js __steps.item("messageList").itemAtIndex(1).clicked()
+waitfor pageStack.depth === 3 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Příliš žluťoučký kůň"
+expect __steps.item("edit").text === "Úpěl ďábelské ódy."
+wait 1500
+shot 03-message
+js pageStack.pop()
+waitfor pageStack.depth === 2 && !pageStack.busy
+
+# The text of a message with a plain and an HTML part
+js __steps.item("messageList").itemAtIndex(0).clicked()
+waitfor pageStack.depth === 3 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Notes on the engine"
+expect __steps.item("edit").text === "Your notes are excellent."
+wait 1500
+shot 03-message-alternative
+js pageStack.pop()
+waitfor pageStack.depth === 2 && !pageStack.busy
+
+# A new message
+js pageStack.push(Qt.resolvedUrl("ComposerSheet.qml"))
+waitfor pageStack.depth === 3 && !pageStack.busy
+# A page that fails to load is replaced by an error page titled "Error"
+expect pageStack.currentItem.headerTools.title === "New message"
+# Addresses typed in the To field become recipients at a comma, a space, or when the message is sent
+js __steps.item("recipientField").text = "charles@example.org, mary@example.org "
+expect __steps.item("composer").toModel.count === 2
+expect __steps.item("composer").toModel.get(1).email === "mary@example.org"
+js __steps.item("recipientField").text = "byron@example.org"
+js __steps.item("composer").completeEmailAddresses()
+expect __steps.item("composer").toModel.count === 3
+expect __steps.item("recipientField").text === ""
+js __steps.item("composer").subject = "Tea on Sunday"
+js __steps.item("textEditPane").text = "Would you like to come for tea on Sunday?"
+wait 1500
+shot 04-composer
+js pageStack.pop()
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+
+# A new account: the welcome page, the address and the server settings
+js pageStack.push(Qt.resolvedUrl("settings/WelcomeScreen.qml"))
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Add email account"
+wait 1500
+shot 05-add-account
+js pageStack.push(Qt.resolvedUrl("settings/RegisterScreen.qml"))
+waitfor pageStack.depth === 3 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Add mail account"
+js __steps.item("nameField").text = "Grace Hopper"
+js __steps.item("addressField").text = "grace@example.org"
+js __steps.item("passwordField").text = "secret"
+wait 1500
+shot 06-register
+click registerNextButton
+waitfor pageStack.depth === 4 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Receiving settings"
+wait 1500
+shot 07-manual-settings
+# IMAP with SSL is the default. POP has its own port and server; the account gets the type of server.
+expect pageStack.currentItem.emailAccount.recvType === "imap4"
+expect __steps.item("recvServerField").text === "imap.example.org"
+expect __steps.item("recvPortField").text === "993"
+expect pageStack.currentItem.emailAccount.recvSecurity === "1"
+js pageStack.currentItem.setServerType(0)
+expect pageStack.currentItem.emailAccount.recvType === "pop3"
+expect __steps.item("recvPortField").text === "995"
+expect pageStack.currentItem.emailAccount.recvServer === "pop.example.org"
+js pageStack.currentItem.setServerType(1)
+expect pageStack.currentItem.emailAccount.recvServer === "imap.example.org"
+click manualNextButton
+waitfor pageStack.depth === 5 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Account Details"
+expect __steps.item("serverTypeLabel").text === "Server type: IMAP"
+expect __steps.item("recvSecurityLabel").text === "Security: SSL"
+wait 1500
+shot 08-account-details
+# Cancel goes back to the account list without a new account
+js pageStack.pop(null)
+waitfor pageStack.depth === 1 && !pageStack.busy
+expect mailAccountListModel.numberOfAccounts === 1

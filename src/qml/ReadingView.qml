@@ -6,11 +6,11 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import QtQuick 2.6
+import QtQuick
 
-import QtQuick.Controls 1.0
-import QtQuick.Controls.Nemo 1.0
-import QtQuick.Controls.Styles.Nemo 1.0
+import QtQuick.Controls
+import Nemo
+import Nemo.Controls
 
 import Nemo.Email 0.1
 
@@ -22,19 +22,12 @@ Page {
         showBackButton: true
     }
 
-    Connections {
-        target: messageListModel
-        onMessageDownloadCompleted: {
-            window.mailHtmlBody = messageListModel.htmlBody(window.currentMessageIndex);
-        }
-    }
-
     Flickable {
         id: flick
         anchors.fill: parent
 
         contentWidth: parent.width
-        contentHeight: contentItem.childrenRect.height
+        contentHeight: edit.y + edit.height
 
         Rectangle {
             id: fromRect

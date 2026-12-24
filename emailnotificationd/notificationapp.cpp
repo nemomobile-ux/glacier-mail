@@ -4,7 +4,7 @@
 NotificationApp::NotificationApp(int argc, char** argv)
     : QCoreApplication(argc, argv)
 {
-    mSetting = new MGConfItem("/apps/meego-app-email/newmailnotifications");
+    mSetting = new MDConfItem("/apps/meego-app-email/newmailnotifications");
     connect(mSetting, SIGNAL(valueChanged()), this, SLOT(valueChanged()));
     valueChanged();
 }

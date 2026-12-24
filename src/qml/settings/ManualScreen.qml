@@ -7,10 +7,10 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import QtQuick 2.6
-import QtQuick.Controls 1.0
-import QtQuick.Controls.Nemo 1.0
-import QtQuick.Controls.Styles.Nemo 1.0
+import QtQuick
+import QtQuick.Controls
+import Nemo
+import Nemo.Controls
 
 import "settings.js" as Settings
 
@@ -27,7 +27,26 @@ Page {
     }
 
     Component.onCompleted: {
+        emailAccount.recvType = Settings.serviceCodes[serverType.currentIndex];
         autoCompliteTable();
+    }
+
+    // A new server type starts with an empty configuration: the fields fill it again
+    function setServerType(index) {
+        var serverName = emailAccount.address.split("@")[1];
+        if (recvPortField.text === Settings.defaultPorts[serverType.currentIndex]) {
+            recvPortField.text = Settings.defaultPorts[index];
+        }
+        if (recvServerField.text === Settings.serverPrefixes[serverType.currentIndex] + serverName) {
+            recvServerField.text = Settings.serverPrefixes[index] + serverName;
+        }
+        serverType.currentIndex = index;
+        emailAccount.recvType = Settings.serviceCodes[index];
+        emailAccount.recvServer = recvServerField.text;
+        emailAccount.recvPort = recvPortField.text;
+        emailAccount.recvSecurity = security.currentIndex;
+        emailAccount.recvUsername = recvUsernameField.text;
+        emailAccount.recvPassword = recvPasswordField.text;
     }
 
     function autoCompliteTable() {
@@ -35,20 +54,25 @@ Page {
         var serverName = emailAccount.address.split("@")[1];
 // PORT FIELD
         if(recvPortField.text == "") {
-            if(serverType.currentIndex == 0) {
-                //POP
-                recvPortField.text = 995
-            } else {
-                recvPortField.text = 993
-            }
+            recvPortField.text = Settings.defaultPorts[serverType.currentIndex]
         }
 //SERVER NAME
         if(recvServerField.text == "") {
-            if(serverType.currentIndex) {
-                recvServerField.text = "pop."+serverName;
-            } else {
-                recvServerField.text = "imap."+serverName;
-            }
+            recvServerField.text = Settings.serverPrefixes[serverType.currentIndex] + serverName;
+        }
+//SECURITY: SSL
+        if(emailAccount.recvSecurity == "") {
+            emailAccount.recvSecurity = "1"
+            security.currentIndex = 1
+        }
+        if(emailAccount.sendSecurity == "") {
+            emailAccount.sendSecurity = "1"
+            sendingSecurity.currentIndex = 1
+        }
+//AUTHENTICATION: LOGIN
+        if(emailAccount.sendAuth == "") {
+            emailAccount.sendAuth = "1"
+            sendAuthField.currentIndex = 1
         }
 //USER NAME
         if(recvUsernameField.text == "") {
@@ -102,8 +126,8 @@ Page {
                 label: qsTr("Server type")
                 width: parent.width - Theme.itemSpacingMedium*2
                 model: Settings.serviceModel
-                currentIndex: 0 //emailAccount.recvType
-                onSelect: emailAccount.recvType = index
+                currentIndex: 1
+                onSelect: function(currentItem) { setServerType(currentItem) }
                 delegate: GlacierRollerItem{
                     Text{
                         height: Theme.itemHeightMedium
@@ -137,8 +161,8 @@ Page {
                 label: qsTr("Security")
                 width: parent.width - Theme.itemSpacingMedium*2
                 model: Settings.encryptionModel
-                currentIndex: emailAccount.recvSecurity
-                onSelect: emailAccount.recvSecurity = index
+                currentIndex: Number(emailAccount.recvSecurity)
+                onSelect: function(currentItem) { emailAccount.recvSecurity = currentItem }
                 delegate: GlacierRollerItem{
                     Text{
                         height: Theme.itemHeightMedium
@@ -192,8 +216,8 @@ Page {
                 label: qsTr("Authentication")
                 width: parent.width - Theme.itemSpacingMedium*2
                 model: Settings.authenticationModel
-                currentIndex: emailAccount.sendAuth
-                onSelect: emailAccount.sendAuth = index
+                currentIndex: Number(emailAccount.sendAuth)
+                onSelect: function(currentItem) { emailAccount.sendAuth = currentItem }
                 delegate: GlacierRollerItem{
                     Text{
                         height: Theme.itemHeightLarge
@@ -210,8 +234,8 @@ Page {
                 label: qsTr("Security")
                 width: parent.width - Theme.itemSpacingMedium*2
                 model: Settings.encryptionModel
-                currentIndex: emailAccount.sendSecurity
-                onSelect: emailAccount.sendSecurity = index
+                currentIndex: Number(emailAccount.sendSecurity)
+                onSelect: function(currentItem) { emailAccount.sendSecurity = currentItem }
                 delegate: GlacierRollerItem{
                     Text{
                         height: Theme.itemHeightMedium
@@ -262,6 +286,7 @@ Page {
         height: Theme.itemHeightLarge
 
         Button {
+            objectName: "manualNextButton"
             height: parent.height
             width: parent.width/2
             anchors.right: parent.right
@@ -303,7 +328,7 @@ Page {
 
             text: qsTr("Cancel")
             onClicked: {
-                verifyCancel.show();
+                pageStack.pop(null);
             }
         }
     }

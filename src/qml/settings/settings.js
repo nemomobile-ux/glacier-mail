@@ -22,23 +22,14 @@ function textForInterval(minutes) {
 
 var serviceModel = [qsTr("POP"),
                     qsTr("IMAP")];
+// EmailAccount.recvType, the port with SSL and the start of the server name, in the order of serviceModel
+var serviceCodes = ["pop3", "imap4"];
+var defaultPorts = ["995", "993"];
+var serverPrefixes = ["pop.", "imap."];
 
 function serviceName(code) {
-    if (code === "0")
-        return serviceModel[0];
-    else if (code === "1")
-        return serviceModel[1];
-    else
-        return "";
-}
-
-function serviceCode(name) {
-    if (name === serviceModel[0])
-        return "0";
-    else if (name === serviceModel[1])
-        return "1";
-    else
-        return "";
+    var index = serviceCodes.indexOf(code);
+    return index < 0 ? "" : serviceModel[index];
 }
 
 var encryptionModel = [qsTr("None"),

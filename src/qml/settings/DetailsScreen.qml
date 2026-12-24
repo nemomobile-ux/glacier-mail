@@ -7,14 +7,14 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import QtQuick 2.6
-import QtQuick.Controls 1.0
-import QtQuick.Controls.Nemo 1.0
-import QtQuick.Controls.Styles.Nemo 1.0
+import QtQuick
+import QtQuick.Controls
+import Nemo
+import Nemo.Controls
 
 import "settings.js" as Settings
 
-import Nemo.Dialogs 1.0
+import Nemo.Dialogs
 
 Page {
     id: detailScreen
@@ -45,61 +45,63 @@ Page {
                 anchors.right: parent.right
                 anchors.margins: 20
                 spacing: 10
-                Text {
+                Label {
                     font.weight: Font.Bold
                     text: qsTr("Account details")
                 }
-                Text {
+                Label {
                     text: qsTr("Account: %1").arg(emailAccount.description)
                 }
-                Text {
+                Label {
                     text: qsTr("Name: %1").arg(emailAccount.name)
                 }
-                Text {
+                Label {
                     text: qsTr("Email address: %1").arg(emailAccount.address)
                 }
                 Item {
                     width: 1
                     height: 20
                 }
-                Text {
+                Label {
                     text: qsTr("Receiving:")
                 }
-                Text {
+                Label {
+                    id: serverTypeLabel
                     text: qsTr("Server type: %1").arg(Settings.serviceName(emailAccount.recvType))
                 }
-                Text {
+                Label {
                     text: qsTr("Server address: %1").arg(emailAccount.recvServer)
                 }
-                Text {
+                Label {
                     text: qsTr("Port: %1").arg(emailAccount.recvPort)
                 }
-                Text {
+                Label {
+                    id: recvSecurityLabel
                     text: qsTr("Security: %1").arg(Settings.encryptionName(emailAccount.recvSecurity))
                 }
-                Text {
+                Label {
                     text: qsTr("Username: %1").arg(emailAccount.recvUsername)
                 }
                 Item {
                     width: 1
                     height: 20
                 }
-                Text {
+                Label {
                     text: qsTr("Sending:")
                 }
-                Text {
+                Label {
                     text: qsTr("Server address: %1").arg(emailAccount.sendServer)
                 }
-                Text {
+                Label {
                     text: qsTr("Port: %1").arg(emailAccount.sendPort)
                 }
-                Text {
+                Label {
                     text: qsTr("Authentication: %1").arg(Settings.authenticationName(emailAccount.sendAuth))
                 }
-                Text {
+                Label {
                     text: qsTr("Security: %1").arg(Settings.encryptionName(emailAccount.sendSecurity))
                 }
-                Text {
+                Label {
                     text: qsTr("Username: %1").arg(emailAccount.sendUsername)
                 }
             }
@@ -116,7 +118,7 @@ Page {
         cancelText: qsTr ("No")
         headingText: qsTr ("Discard changes")
         subLabelText: qsTr ("You have made changes to your settings. Are you sure you want to cancel?")
-        onAccepted: { settingsPage.state = settingsPage.getHomescreen() }
+        onAccepted: pageStack.pop(null)
     }
 
     Dialog {
@@ -124,17 +126,15 @@ Page {
         acceptText: qsTr("OK")
         headingText: qsTr("Error")
         subLabelText: qsTr("Error %1: %2").arg(emailAccount.errorCode).arg(emailAccount.errorMessage)
-        onAccepted: {
-            pageStack.pop(0)
-            //loader.item.message = qsTr("Sorry, we can't automatically set up your account. Please fill in account details:");
-        }
+        onAccepted: errorDialog.close()
     }
 
     // spinner overlay
     Spinner {
         id: spinner
         anchors.centerIn: parent
-        visible: false
+        visible: running
+        property bool running: false
     }
 
     //FIXME use standard action bar here
@@ -151,21 +151,26 @@ Page {
             height: 45
             anchors.margins: 10
             //color: "white"
+            objectName: "detailsNextButton"
             text: qsTr("Next")
+            enabled: !spinner.running
             onClicked: {
-                emailAccount.save();
-                emailAccount.test();
-                spinner.start();
+                if (emailAccount.save()) {
+                    spinner.running = true;
+                    emailAccount.test();
+                } else {
+                    errorDialog.open();
+                }
             }
             Connections {
                 target: emailAccount
-                onTestSucceeded: {
-                    spinner.stop();
-                    settingsPage.state = "ConfirmScreen";
+                function onTestSucceeded() {
+                    spinner.running = false;
+                    pageStack.pop(null);
                 }
-                onTestFailed: {
-                    spinner.stop();
-                    errorDialog.show();
+                function onTestFailed() {
+                    spinner.running = false;
+                    errorDialog.open();
                     emailAccount.remove();
                 }
             }
@@ -177,10 +182,7 @@ Page {
             anchors.margins: 10
             //color: "white"
             text: qsTr("Manual Edit")
-            onClicked: {
-                settingsPage.state = "ManualScreen";
-                loader.item.message = qsTr("Please fill in account details:");
-            }
+            onClicked: pageStack.pop()
         }
         Button {
             anchors.right: parent.right
