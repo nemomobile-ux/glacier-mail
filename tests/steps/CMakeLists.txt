@@ -16,7 +16,7 @@ add_test(NAME ui_steps_home COMMAND ${SESSION_BUS} ${CMAKE_CURRENT_SOURCE_DIR}/p
     $<TARGET_FILE:prepare-mail>)
 set_tests_properties(ui_steps_home PROPERTIES
     FIXTURES_SETUP ui_steps_home
-    ENVIRONMENT "${HOME_ENVIRONMENT}")
+    ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1;${HOME_ENVIRONMENT}")
 
 add_test(NAME ui_steps COMMAND ${SESSION_BUS} $<TARGET_FILE:glacier-mail>)
 set_tests_properties(ui_steps PROPERTIES

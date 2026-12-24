@@ -10,10 +10,11 @@ jobs:
     uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
     with:
       package: glacier-mail
-      # The UI steps need a session bus, the QML modules the app imports, the font and the icons of the theme
+      # The UI steps need a session bus, the SQLite driver of the QMF mail store, the QML modules the app imports, the
+      # font and the icons of the theme
       extra-packages: >-
-        dbus-1 qt6-declarative-imports qtquickcontrols-nemo nemo-qml-plugin-email-qt6 google-opensans-fonts
-        nemo-theme-glacier libubsan1
+        dbus-1 qt6-sql-sqlite qt6-declarative-imports qtquickcontrols-nemo nemo-qml-plugin-email-qt6
+        google-opensans-fonts nemo-theme-glacier libubsan1
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build
