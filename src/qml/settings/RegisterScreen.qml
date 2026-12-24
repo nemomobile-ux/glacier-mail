@@ -176,7 +176,7 @@ Page {
 
             text: qsTr("Cancel")
             onClicked: {
-                verifyCancel.show();
+                pageStack.pop(null);
             }
         }
     }
