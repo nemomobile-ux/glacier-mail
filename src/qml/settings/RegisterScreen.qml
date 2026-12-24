@@ -7,14 +7,14 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import QtQuick 2.6
+import QtQuick
 
-import QtQuick.Controls 1.0
-import QtQuick.Controls.Nemo 1.0
-import QtQuick.Controls.Styles.Nemo 1.0
+import QtQuick.Controls
+import Nemo
+import Nemo.Controls
 
 import Nemo.Email 0.1
-import Nemo.Dialogs 1.0
+import Nemo.Dialogs
 
 Page {
     id: registerPage
@@ -122,6 +122,7 @@ Page {
         height: Theme.itemHeightLarge
 
         Button {
+            objectName: "registerNextButton"
             height: parent.height
             width: parent.width/2
             anchors.right: parent.right

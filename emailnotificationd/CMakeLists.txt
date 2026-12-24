@@ -7,12 +7,12 @@ set(SRC
 add_executable(emailnotificationd ${SRC})
 
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(MLITE5 mlite5 REQUIRED IMPORTED_TARGET)
-pkg_check_modules(QMFCLIENT QmfClient REQUIRED IMPORTED_TARGET)
+pkg_check_modules(MLITE mlite6 REQUIRED IMPORTED_TARGET)
+pkg_check_modules(QMFCLIENT QmfClient-qt6 REQUIRED IMPORTED_TARGET)
 
 target_link_libraries(emailnotificationd
-	Qt5::Gui
-	PkgConfig::MLITE5
+	Qt6::Gui
+	PkgConfig::MLITE
 	PkgConfig::QMFCLIENT
 	Glacier::App)
 
