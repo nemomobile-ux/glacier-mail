@@ -137,62 +137,60 @@ Page {
         property bool running: false
     }
 
-    //FIXME use standard action bar here
-    Rectangle {
+    // Like the buttons of the Nemo dialogs
+    Item {
         id: buttonBar
         anchors.bottom: parent.bottom
         width: parent.width
-        height: 70
-        color: "grey"
-        Button {
-            id: next
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            height: 45
-            anchors.margins: 10
-            //color: "white"
-            objectName: "detailsNextButton"
-            text: qsTr("Next")
-            enabled: !spinner.running
-            onClicked: {
-                if (emailAccount.save()) {
-                    spinner.running = true;
-                    emailAccount.test();
-                } else {
-                    errorDialog.open();
+        height: Theme.itemHeightLarge + Theme.itemSpacingSmall * 2
+
+        Row {
+            anchors.fill: parent
+            anchors.margins: Theme.itemSpacingSmall
+            spacing: Theme.itemSpacingSmall
+
+            Button {
+                objectName: "detailsCancelButton"
+                width: (parent.width - parent.spacing * 2) / 3
+                height: parent.height
+                text: qsTr("Cancel")
+                onClicked: {
+                    verifyCancel.open();
                 }
             }
-            Connections {
-                target: emailAccount
-                function onTestSucceeded() {
-                    spinner.running = false;
-                    pageStack.pop(null);
-                }
-                function onTestFailed() {
-                    spinner.running = false;
-                    errorDialog.open();
-                    emailAccount.remove();
-                }
+            Button {
+                width: (parent.width - parent.spacing * 2) / 3
+                height: parent.height
+                text: qsTr("Manual Edit")
+                onClicked: pageStack.pop()
             }
-        }
-        Button {
-            anchors.left: next.right
-            anchors.verticalCenter: parent.verticalCenter
-            height: 45
-            anchors.margins: 10
-            //color: "white"
-            text: qsTr("Manual Edit")
-            onClicked: pageStack.pop()
-        }
-        Button {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            height: 45
-            anchors.margins: 10
-            //color: "white"
-            text: qsTr("Cancel")
-            onClicked: {
-                verifyCancel.open();
+            Button {
+                objectName: "detailsNextButton"
+                width: (parent.width - parent.spacing * 2) / 3
+                height: parent.height
+                primary: true
+                text: qsTr("Next")
+                enabled: !spinner.running
+                onClicked: {
+                    if (emailAccount.save()) {
+                        spinner.running = true;
+                        emailAccount.test();
+                    } else {
+                        errorDialog.open();
+                    }
+                }
+                Connections {
+                    target: emailAccount
+                    function onTestSucceeded() {
+                        spinner.running = false;
+                        pageStack.pop(null);
+                    }
+                    function onTestFailed() {
+                        spinner.running = false;
+                        errorDialog.open();
+                        emailAccount.remove();
+                    }
+                }
             }
         }
     }
