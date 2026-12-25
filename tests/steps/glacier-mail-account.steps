@@ -1,0 +1,47 @@
+# glacier-mail: the pages that add an account, up to the account details. Cancel leaves the mail store as it was.
+js __window.width = 720
+js __window.height = 1440
+waitfor pageStack.depth === 1 && !pageStack.busy 20000
+waitfor mailAccountListModel.numberOfAccounts === 1 10000
+
+# A new account: the welcome page, the address and the server settings
+js pageStack.push(Qt.resolvedUrl("settings/WelcomeScreen.qml"))
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Add email account"
+wait 1500
+shot 05-add-account
+js pageStack.push(Qt.resolvedUrl("settings/RegisterScreen.qml"))
+waitfor pageStack.depth === 3 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Add mail account"
+js __steps.item("nameField").text = "Grace Hopper"
+js __steps.item("addressField").text = "grace@example.org"
+js __steps.item("passwordField").text = "secret"
+wait 1500
+shot 06-register
+click registerNextButton
+waitfor pageStack.depth === 4 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Receiving settings"
+wait 1500
+shot 07-manual-settings
+# IMAP with SSL is the default. POP has its own port and server; the account gets the type of server.
+expect pageStack.currentItem.emailAccount.recvType === "imap4"
+expect __steps.item("recvServerField").text === "imap.example.org"
+expect __steps.item("recvPortField").text === "993"
+expect pageStack.currentItem.emailAccount.recvSecurity === "1"
+js pageStack.currentItem.setServerType(0)
+expect pageStack.currentItem.emailAccount.recvType === "pop3"
+expect __steps.item("recvPortField").text === "995"
+expect pageStack.currentItem.emailAccount.recvServer === "pop.example.org"
+js pageStack.currentItem.setServerType(1)
+expect pageStack.currentItem.emailAccount.recvServer === "imap.example.org"
+click manualNextButton
+waitfor pageStack.depth === 5 && !pageStack.busy
+expect pageStack.currentItem.headerTools.title === "Account Details"
+expect __steps.item("serverTypeLabel").text === "Server type: IMAP"
+expect __steps.item("recvSecurityLabel").text === "Security: SSL"
+wait 1500
+shot 08-account-details
+# Cancel goes back to the account list without a new account
+js pageStack.pop(null)
+waitfor pageStack.depth === 1 && !pageStack.busy
+expect mailAccountListModel.numberOfAccounts === 1

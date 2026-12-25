@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
+    with:
+      package: glacier-mail
+      # The UI steps need a session bus, the QML modules the app imports, the font and the icons of the theme
+      extra-packages: >-
+        dbus-1 qt6-declarative-imports qtquickcontrols-nemo nemo-qml-plugin-email-qt6 google-opensans-fonts
+        nemo-theme-glacier libubsan1
+      plain: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
+        cmake --build build
+        ctest --test-dir build --output-on-failure
+      asan: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+        cmake --build build
+        # The QML engine and fontconfig leave memory at exit
+        UBSAN_OPTIONS=print_stacktrace=1 ASAN_OPTIONS=detect_leaks=0 ctest --test-dir build --output-on-failure
+      valgrind: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
+        cmake --build build
+        # valgrind cannot check code generated at run time: use the interpreters of QML and QRegularExpression
+        export QV4_FORCE_INTERPRETER=1 QT_ENABLE_REGEXP_JIT=0
+        # The tests start in dbus-run-session: follow it into the test, not into the bus
+        options="--error-exitcode=99 --leak-check=no --trace-children=yes --trace-children-skip=*dbus-daemon*"
+        # To do: ui_steps_account changes the server type back and forth, and QMF 4.0.4 then uses the freed
+        # configuration of the removed service (QMailAccountConfiguration::removeServiceConfiguration)
+        QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure -T memcheck -E '^ui_steps_account$' \
+            --overwrite MemoryCheckCommand=/usr/bin/valgrind \
+            --overwrite "MemoryCheckCommandOptions=$options" \
+            --overwrite MemoryCheckSuppressionFile="$PWD/tests/valgrind.supp" \
+            || { cat build/Testing/Temporary/MemoryChecker.*.log; exit 1; }
