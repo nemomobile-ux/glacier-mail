@@ -16,6 +16,8 @@ expect pageStack.currentItem.headerTools.title === "Add mail account"
 js __steps.item("nameField").text = "Grace Hopper"
 js __steps.item("addressField").text = "grace@example.org"
 js __steps.item("passwordField").text = "secret"
+# The buttons stand on the page background, as in the Nemo dialogs: the bar has no color of its own
+expect __steps.item("buttonBar").color === undefined
 wait 1500
 shot 06-register
 click registerNextButton
@@ -39,6 +41,8 @@ waitfor pageStack.depth === 5 && !pageStack.busy
 expect pageStack.currentItem.headerTools.title === "Account Details"
 expect __steps.item("serverTypeLabel").text === "Server type: IMAP"
 expect __steps.item("recvSecurityLabel").text === "Security: SSL"
+expect __steps.item("buttonBar").color === undefined
+expect __steps.item("detailsNextButton").primary
 wait 1500
 shot 08-account-details
 # Cancel goes back to the account list without a new account

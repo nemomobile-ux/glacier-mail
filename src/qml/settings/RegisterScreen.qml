@@ -115,17 +115,20 @@ Page {
         id : accountListModel
     }
 
-    Rectangle {
+    // Like the buttons of the Nemo dialogs
+    Item {
         id: buttonBar
         anchors.bottom: parent.bottom
         width: parent.width
-        height: Theme.itemHeightLarge
+        height: Theme.itemHeightLarge + Theme.itemSpacingSmall * 2
 
         Button {
             objectName: "registerNextButton"
-            height: parent.height
-            width: parent.width/2
+            height: Theme.itemHeightLarge
+            width: (parent.width - Theme.itemSpacingSmall * 3) / 2
             anchors.right: parent.right
+            anchors.rightMargin: Theme.itemSpacingSmall
+            anchors.verticalCenter: parent.verticalCenter
 
             primary: true
 
@@ -170,9 +173,11 @@ Page {
             }
         }
         Button {
-            height: parent.height
-            width: parent.width/2
+            height: Theme.itemHeightLarge
+            width: (parent.width - Theme.itemSpacingSmall * 3) / 2
             anchors.left: parent.left
+            anchors.leftMargin: Theme.itemSpacingSmall
+            anchors.verticalCenter: parent.verticalCenter
 
             text: qsTr("Cancel")
             onClicked: {
