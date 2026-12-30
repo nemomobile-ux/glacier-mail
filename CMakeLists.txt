@@ -37,6 +37,3 @@ install(FILES glacier-mail.desktop
 	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
 install(FILES src/icon/glacier-mail.png
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-mail)
-
-install(FILES accounts/providers/email/email.qml
-	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-settings/plugins/accounts/providers/email)
