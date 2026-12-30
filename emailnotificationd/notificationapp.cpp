@@ -24,15 +24,15 @@ void NotificationApp::messagesAdded(const QMailMessageIdList& ids)
 
 void NotificationApp::valueChanged()
 {
-    QMailStore *mailStore = QMailStore::instance();
+    QMailStore* mailStore = QMailStore::instance();
     const QVariant value = mSetting->value();
     const bool enabled = value.isValid() ? value.toBool() : true;
     if (enabled) {
         connect(mailStore, SIGNAL(messagesAdded(const QMailMessageIdList&)),
-                this, SLOT(messagesAdded(const QMailMessageIdList&)),
-                Qt::UniqueConnection);
+            this, SLOT(messagesAdded(const QMailMessageIdList&)),
+            Qt::UniqueConnection);
     } else {
         disconnect(mailStore, SIGNAL(messagesAdded(const QMailMessageIdList&)),
-                   this, SLOT(messagesAdded(const QMailMessageIdList&)));
+            this, SLOT(messagesAdded(const QMailMessageIdList&)));
     }
 }

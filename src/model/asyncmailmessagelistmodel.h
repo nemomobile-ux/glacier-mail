@@ -7,25 +7,23 @@
 #include <QVariant>
 #include <QVector>
 
-class MailMessageWorker : public QObject
-{
+class MailMessageWorker : public QObject {
     Q_OBJECT
 
 public:
-    explicit MailMessageWorker(QObject *parent = nullptr);
+    explicit MailMessageWorker(QObject* parent = nullptr);
 
 public slots:
     void loadFolder(quint64 folderId);
     void loadMessage(quint64 messageId, int index);
 
 signals:
-    void folderLoaded(quint64 folderId, const QVector<QVariantMap> &messages);
-    void messageLoaded(int index, const QVariantMap &message);
-    void loadFailed(const QString &error);
+    void folderLoaded(quint64 folderId, const QVector<QVariantMap>& messages);
+    void messageLoaded(int index, const QVariantMap& message);
+    void loadFailed(const QString& error);
 };
 
-class AsyncMailMessageListModel : public QAbstractListModel
-{
+class AsyncMailMessageListModel : public QAbstractListModel {
     Q_OBJECT
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(bool canFetchMore READ canFetchMore NOTIFY canFetchMoreChanged)
@@ -51,11 +49,11 @@ public:
     };
     Q_ENUM(Roles)
 
-    explicit AsyncMailMessageListModel(QObject *parent = nullptr);
+    explicit AsyncMailMessageListModel(QObject* parent = nullptr);
     ~AsyncMailMessageListModel() override;
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
     bool loading() const;
@@ -76,8 +74,8 @@ signals:
     void fullMessageLoaded(int index);
 
 private slots:
-    void onFolderLoaded(quint64 folderId, const QVector<QVariantMap> &messages);
-    void onMessageLoaded(int index, const QVariantMap &message);
+    void onFolderLoaded(quint64 folderId, const QVector<QVariantMap>& messages);
+    void onMessageLoaded(int index, const QVariantMap& message);
 
 private:
     void startWorker();
@@ -87,7 +85,7 @@ private:
     bool m_canFetchMore = false;
     int m_folderId = 0;
     QThread m_workerThread;
-    MailMessageWorker *m_worker = nullptr;
+    MailMessageWorker* m_worker = nullptr;
 };
 
 #endif // ASYNCMAILMESSAGELISTMODEL_H
