@@ -74,6 +74,33 @@ Page {
         iface: "org.nemomobile.qmlsettings"
     }
 
+    DBusInterface {
+        id: msyncd
+        bus: DBusInterface.SessionBus
+        service: "com.meego.msyncd"
+        path: "/synchronizer"
+        iface: "com.meego.msyncd"
+    }
+
+    function syncAllAccounts() {
+        var started = false
+        var count = listView.count
+        for (var i = 0; i < count; i++) {
+            var accountId = mailAccountListModel.accountId(i)
+            if (accountId > 0) {
+                try {
+                    msyncd.call("start", [accountId])
+                    started = true
+                } catch (e) {
+                    console.warn("msyncd start failed for account", accountId, e)
+                }
+            }
+        }
+        if (!started && !emailAgent.synchronizing) {
+            emailAgent.accountsSyncInbox()
+        }
+    }
+
     headerTools:  HeaderToolsLayout {
         id: hTools
         title: qsTr("Mail")
@@ -84,7 +111,7 @@ Page {
 
                 onClicked: {
                     if (!emailAgent.synchronizing) {
-                        emailAgent.accountsSyncInbox();
+                        container.syncAllAccounts();
                     }
                 }
             },
