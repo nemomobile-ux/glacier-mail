@@ -2,8 +2,12 @@
 # The mail store of the new home folder has one account with four messages (prepare-mail.cpp). Nothing is sent.
 js __window.width = 720
 js __window.height = 1440
-waitfor pageStack.depth === 1 && !pageStack.busy 20000
-waitfor mailAccountListModel.numberOfAccounts === 1 10000
+# With one account the app opens its inbox at the start
+waitfor pageStack.depth === 2 && !pageStack.busy 20000
+expect pageStack.currentItem.headerTools.title === "Example Inbox"
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+expect mailAccountListModel.numberOfAccounts === 1
 wait 1500
 shot 01-accounts
 

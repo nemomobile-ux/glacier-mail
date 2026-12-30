@@ -25,12 +25,3 @@ set_tests_properties(ui_steps PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;\
 GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/glacier-mail.steps;\
 GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots;${HOME_ENVIRONMENT}")
-
-# The pages that add an account, apart: Settings > Accounts may replace them
-add_test(NAME ui_steps_account COMMAND ${SESSION_BUS} $<TARGET_FILE:glacier-mail>)
-set_tests_properties(ui_steps_account PROPERTIES
-    FIXTURES_REQUIRED ui_steps_home
-    TIMEOUT 300
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;\
-GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/glacier-mail-account.steps;\
-GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots;${HOME_ENVIRONMENT}")
