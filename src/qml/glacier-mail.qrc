@@ -9,11 +9,6 @@
         <file>SyncErrorDialog.qml</file>
         <file>ComposerSheet.qml</file>
         <file>EmailRecipientEntry.qml</file>
-        <file>settings/WelcomeScreen.qml</file>
-        <file>settings/RegisterScreen.qml</file>
-        <file>settings/ManualScreen.qml</file>
-        <file>settings/DetailsScreen.qml</file>
-        <file>settings/settings.js</file>
         <file>EmailAddress.qml</file>
         <file>FolderSelectionDialog.qml</file>
         <file>ReadingView.qml</file>

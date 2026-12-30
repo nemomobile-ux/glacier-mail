@@ -11,6 +11,7 @@ import QtQuick
 import QtQuick.Controls
 import Nemo
 import Nemo.Controls
+import Nemo.DBus 2.0
 
 import Nemo.Email 0.1
 
@@ -21,6 +22,57 @@ Page {
     property alias currentTopic: listView.currentIndex
     property alias interactive: listView.interactive
     property alias model: listView.model
+
+    property bool startupAccountChecked: false
+
+    function openAccountByIndex(accountIndex) {
+        listView.currentIndex = accountIndex
+        window.currentMailAccountId = mailAccountListModel.accountId(accountIndex)
+        window.currentMailAccountIndex = accountIndex
+        window.currentAccountDisplayName = mailAccountListModel.displayName(accountIndex)
+        window.folderListViewTitle = window.currentAccountDisplayName + " Inbox"
+        window.currentFolderId = emailAgent.inboxFolderId(window.currentMailAccountId)
+        window.currentFolderName = "Inbox"
+        pageStack.push(Qt.resolvedUrl("FolderListView.qml"))
+    }
+
+    function maybeOpenSingleAccount() {
+        if (startupAccountChecked) {
+            return
+        }
+        var accountCount = mailAccountListModel.allDisplayNames().length
+        if (accountCount === 0) {
+            return
+        }
+        if (accountCount === 1) {
+            startupAccountChecked = true
+            openAccountByIndex(0)
+            return
+        }
+        startupAccountChecked = true
+    }
+
+    function openAccountsSettings() {
+        settingsInterface.call("openSettingsPage", ["accounts", ""])
+    }
+
+    Component.onCompleted: {
+        maybeOpenSingleAccount()
+    }
+
+    Connections {
+        target: mailAccountListModel
+        function onAccountsAdded() {
+            maybeOpenSingleAccount()
+        }
+    }
+
+    DBusInterface {
+        id: settingsInterface
+        service: "org.nemomobile.qmlsettings"
+        path: "/"
+        iface: "org.nemomobile.qmlsettings"
+    }
 
     headerTools:  HeaderToolsLayout {
         id: hTools
@@ -39,20 +91,33 @@ Page {
             ToolButton{
                 iconSource: "image://theme/plus"
                 onClicked: {
-                    pageStack.push(Qt.resolvedUrl("settings/WelcomeScreen.qml"))
+                    container.openAccountsSettings()
                 }
             }
         ]
     }
 
-    Label {
-        id: noAccountLabel
-        text: qsTr("No accounts configured")
-        visible: listView.count == 0
+    Column {
         anchors.centerIn: parent
-        wrapMode: Text.WordWrap
-        width: parent.width
-        horizontalAlignment: Text.AlignHCenter
+        spacing: Theme.itemSpacingMedium
+        visible: listView.count == 0
+        width: parent.width - Theme.itemSpacingLarge * 2
+
+        Label {
+            id: noAccountLabel
+            text: qsTr("No accounts configured")
+            wrapMode: Text.WordWrap
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        Button {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Add account")
+            onClicked: {
+                container.openAccountsSettings()
+            }
+        }
     }
 
     ListView {
@@ -90,16 +155,7 @@ Page {
             }
 
             onClicked: {
-                listView.currentIndex = index;
-                window.currentMailAccountId = mailAccountId;
-                window.currentMailAccountIndex = index;
-                window.currentAccountDisplayName = displayName;
-                //messageListModel.setAccountKey (mailAccountId);
-                //mailFolderListModel.setAccountKey(mailAccountId);
-                window.folderListViewTitle = window.currentAccountDisplayName + " Inbox";
-                window.currentFolderId = emailAgent.inboxFolderId(window.currentMailAccountId);
-                window.currentFolderName = "Inbox";
-                pageStack.push(Qt.resolvedUrl("FolderListView.qml"))
+                container.openAccountByIndex(index)
             }
         }
     }
