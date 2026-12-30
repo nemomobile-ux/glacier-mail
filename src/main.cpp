@@ -40,10 +40,14 @@
 
 #include <glacierapp.h>
 
+#include "model/asyncmailmessagelistmodel.h"
+
 int main(int argc, char** argv)
 {
     QGuiApplication* app = GlacierApp::app(argc, argv);
     app->setOrganizationName("NemoMobile");
+
+    qmlRegisterType<AsyncMailMessageListModel>("org.nemomobile.glacier.mail", 1, 0, "AsyncMailMessageListModel");
 
     QQuickWindow* window = GlacierApp::showWindow();
     window->setTitle(QObject::tr("Mail"));
