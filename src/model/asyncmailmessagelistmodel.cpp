@@ -1,20 +1,20 @@
 #include "asyncmailmessagelistmodel.h"
 
+#include <QTextDocument>
 #include <qmailid.h>
 #include <qmailmessage.h>
 #include <qmailmessagekey.h>
 #include <qmailmessagesortkey.h>
 #include <qmailstore.h>
-#include <QTextDocument>
 
 namespace {
 
-QString addressString(const QMailAddress &address)
+QString addressString(const QMailAddress& address)
 {
     return address.address();
 }
 
-QString addressDisplay(const QMailAddress &address)
+QString addressDisplay(const QMailAddress& address)
 {
     if (!address.name().isEmpty()) {
         return address.name();
@@ -22,17 +22,17 @@ QString addressDisplay(const QMailAddress &address)
     return address.address();
 }
 
-QStringList addressesToStringList(const QList<QMailAddress> &addresses)
+QStringList addressesToStringList(const QList<QMailAddress>& addresses)
 {
     QStringList result;
     result.reserve(addresses.size());
-    for (const QMailAddress &address : addresses) {
+    for (const QMailAddress& address : addresses) {
         result.append(address.toString());
     }
     return result;
 }
 
-QString messageBodyText(const QMailMessage &message)
+QString messageBodyText(const QMailMessage& message)
 {
     const QMailMessageContentType contentType = message.contentType();
     if (contentType.type().toLower() == QLatin1String("text")
@@ -42,14 +42,14 @@ QString messageBodyText(const QMailMessage &message)
         return doc.toPlainText();
     }
 
-    const QMailMessagePartContainer *container = &message;
+    const QMailMessagePartContainer* container = &message;
     if (message.hasBody()) {
         return message.body().data();
     }
 
     // Try to find a text/plain part
     for (uint i = 0; i < container->partCount(); ++i) {
-        const QMailMessagePart &part = container->partAt(i);
+        const QMailMessagePart& part = container->partAt(i);
         const QMailMessageContentType partType = part.contentType();
         if (partType.type().toLower() == QLatin1String("text")
             && partType.subType().toLower() == QLatin1String("plain")) {
@@ -58,7 +58,7 @@ QString messageBodyText(const QMailMessage &message)
     }
     // Fallback to HTML part rendered to plain text
     for (uint i = 0; i < container->partCount(); ++i) {
-        const QMailMessagePart &part = container->partAt(i);
+        const QMailMessagePart& part = container->partAt(i);
         const QMailMessageContentType partType = part.contentType();
         if (partType.type().toLower() == QLatin1String("text")
             && partType.subType().toLower() == QLatin1String("html")) {
@@ -70,7 +70,7 @@ QString messageBodyText(const QMailMessage &message)
     return message.body().data();
 }
 
-QString messageBodyHtml(const QMailMessage &message)
+QString messageBodyHtml(const QMailMessage& message)
 {
     const QMailMessageContentType contentType = message.contentType();
     if (contentType.type().toLower() == QLatin1String("text")
@@ -79,7 +79,7 @@ QString messageBodyHtml(const QMailMessage &message)
     }
 
     for (uint i = 0; i < message.partCount(); ++i) {
-        const QMailMessagePart &part = message.partAt(i);
+        const QMailMessagePart& part = message.partAt(i);
         const QMailMessageContentType partType = part.contentType();
         if (partType.type().toLower() == QLatin1String("text")
             && partType.subType().toLower() == QLatin1String("html")) {
@@ -89,18 +89,18 @@ QString messageBodyHtml(const QMailMessage &message)
     return QString();
 }
 
-QStringList attachmentList(const QMailMessage &message)
+QStringList attachmentList(const QMailMessage& message)
 {
     QStringList attachments;
     const QList<QMailMessagePart::Location> locations = message.findAttachmentLocations();
     attachments.reserve(locations.size());
-    for (const QMailMessagePart::Location &location : locations) {
+    for (const QMailMessagePart::Location& location : locations) {
         attachments.append(location.toString(true));
     }
     return attachments;
 }
 
-QVariantMap metaDataToMap(const QMailMessageMetaData &meta)
+QVariantMap metaDataToMap(const QMailMessageMetaData& meta)
 {
     QVariantMap map;
     const QMailAddress from = meta.from();
@@ -123,7 +123,7 @@ QVariantMap metaDataToMap(const QMailMessageMetaData &meta)
     return map;
 }
 
-QVariantMap fullMessageToMap(const QMailMessage &message, const QVariantMap &base)
+QVariantMap fullMessageToMap(const QMailMessage& message, const QVariantMap& base)
 {
     QVariantMap map = base;
     const QMailAddress from = message.from();
@@ -146,14 +146,14 @@ QVariantMap fullMessageToMap(const QMailMessage &message, const QVariantMap &bas
 
 } // namespace
 
-MailMessageWorker::MailMessageWorker(QObject *parent)
+MailMessageWorker::MailMessageWorker(QObject* parent)
     : QObject(parent)
 {
 }
 
 void MailMessageWorker::loadFolder(quint64 folderId)
 {
-    QMailStore *store = QMailStore::instance();
+    QMailStore* store = QMailStore::instance();
     if (!store) {
         emit loadFailed(QStringLiteral("No mail store"));
         return;
@@ -166,7 +166,7 @@ void MailMessageWorker::loadFolder(quint64 folderId)
 
     QVector<QVariantMap> messages;
     messages.reserve(ids.size());
-    for (const QMailMessageId &id : ids) {
+    for (const QMailMessageId& id : ids) {
         const QMailMessageMetaData meta = store->messageMetaData(id);
         messages.append(metaDataToMap(meta));
     }
@@ -176,7 +176,7 @@ void MailMessageWorker::loadFolder(quint64 folderId)
 
 void MailMessageWorker::loadMessage(quint64 messageId, int index)
 {
-    QMailStore *store = QMailStore::instance();
+    QMailStore* store = QMailStore::instance();
     if (!store) {
         return;
     }
@@ -188,7 +188,7 @@ void MailMessageWorker::loadMessage(quint64 messageId, int index)
     emit messageLoaded(index, fullMessageToMap(message, base));
 }
 
-AsyncMailMessageListModel::AsyncMailMessageListModel(QObject *parent)
+AsyncMailMessageListModel::AsyncMailMessageListModel(QObject* parent)
     : QAbstractListModel(parent)
 {
     startWorker();
@@ -200,7 +200,7 @@ AsyncMailMessageListModel::~AsyncMailMessageListModel()
     m_workerThread.wait();
 }
 
-int AsyncMailMessageListModel::rowCount(const QModelIndex &parent) const
+int AsyncMailMessageListModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid()) {
         return 0;
@@ -208,13 +208,13 @@ int AsyncMailMessageListModel::rowCount(const QModelIndex &parent) const
     return m_messages.count();
 }
 
-QVariant AsyncMailMessageListModel::data(const QModelIndex &index, int role) const
+QVariant AsyncMailMessageListModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid() || index.row() < 0 || index.row() >= m_messages.count()) {
         return QVariant();
     }
 
-    const QVariantMap &message = m_messages.at(index.row());
+    const QVariantMap& message = m_messages.at(index.row());
     switch (role) {
     case MessageIdRole:
         return message.value(QStringLiteral("messageId"));
@@ -304,7 +304,7 @@ void AsyncMailMessageListModel::selectMessage(int index)
     }
     m_messages[index].insert(QStringLiteral("selected"), true);
     const QModelIndex modelIndex = createIndex(index, 0);
-    emit dataChanged(modelIndex, modelIndex, {SelectedRole});
+    emit dataChanged(modelIndex, modelIndex, { SelectedRole });
 }
 
 void AsyncMailMessageListModel::deSelectMessage(int index)
@@ -314,7 +314,7 @@ void AsyncMailMessageListModel::deSelectMessage(int index)
     }
     m_messages[index].insert(QStringLiteral("selected"), false);
     const QModelIndex modelIndex = createIndex(index, 0);
-    emit dataChanged(modelIndex, modelIndex, {SelectedRole});
+    emit dataChanged(modelIndex, modelIndex, { SelectedRole });
 }
 
 void AsyncMailMessageListModel::refresh()
@@ -330,7 +330,7 @@ void AsyncMailMessageListModel::refresh()
 
     const quint64 folderId = static_cast<quint64>(m_folderId);
     QMetaObject::invokeMethod(m_worker, "loadFolder", Qt::QueuedConnection,
-                              Q_ARG(quint64, folderId));
+        Q_ARG(quint64, folderId));
 }
 
 QVariantMap AsyncMailMessageListModel::getMessage(int index) const
@@ -346,7 +346,7 @@ void AsyncMailMessageListModel::requestFullMessage(int index)
     if (!m_worker || index < 0 || index >= m_messages.count()) {
         return;
     }
-    const QVariantMap &message = m_messages.at(index);
+    const QVariantMap& message = m_messages.at(index);
     if (message.value(QStringLiteral("fullLoaded")).toBool()) {
         emit fullMessageLoaded(index);
         return;
@@ -354,11 +354,11 @@ void AsyncMailMessageListModel::requestFullMessage(int index)
 
     const quint64 messageId = message.value(QStringLiteral("messageId")).toULongLong();
     QMetaObject::invokeMethod(m_worker, "loadMessage", Qt::QueuedConnection,
-                              Q_ARG(quint64, messageId),
-                              Q_ARG(int, index));
+        Q_ARG(quint64, messageId),
+        Q_ARG(int, index));
 }
 
-void AsyncMailMessageListModel::onFolderLoaded(quint64 folderId, const QVector<QVariantMap> &messages)
+void AsyncMailMessageListModel::onFolderLoaded(quint64 folderId, const QVector<QVariantMap>& messages)
 {
     if (static_cast<quint64>(m_folderId) != folderId) {
         return;
@@ -372,7 +372,7 @@ void AsyncMailMessageListModel::onFolderLoaded(quint64 folderId, const QVector<Q
     emit loadingChanged();
 }
 
-void AsyncMailMessageListModel::onMessageLoaded(int index, const QVariantMap &message)
+void AsyncMailMessageListModel::onMessageLoaded(int index, const QVariantMap& message)
 {
     if (index < 0 || index >= m_messages.count()) {
         return;
