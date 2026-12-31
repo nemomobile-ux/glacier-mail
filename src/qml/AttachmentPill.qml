@@ -36,7 +36,7 @@ Item {
             left: parent.left
             verticalCenter: parent.verticalCenter
         }
-        source: "image://theme/file-o"
+        source: "image://theme/file-o?" + Theme.textColor
         height: parent.height*0.8
         width: height
     }

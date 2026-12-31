@@ -24,7 +24,7 @@ SelectionDialog {
             id: folderLabel
             height: 50
             text: folderName + (folderUnreadCount ? (" (" + folderUnreadCount +")") : "")
-            color: "white"
+            color: Theme.textColor
             anchors.left: parent.left
             anchors.leftMargin: 15
             verticalAlignment: Text.AlignVCenter

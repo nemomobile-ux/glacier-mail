@@ -221,7 +221,7 @@ Page {
             Image{
                 id: attachIcon
                 visible: numberOfAttachments
-                source: "image://theme/paperclip"
+                source: "image://theme/paperclip?" + Theme.textColor
                 height: parent.height/3
                 width: height
                 anchors{
