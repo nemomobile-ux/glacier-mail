@@ -14,7 +14,7 @@ jobs:
       # font and the icons of the theme
       extra-packages: >-
         dbus-1 qt6-sql-sqlite qt6-declarative-imports qtquickcontrols-nemo nemo-qml-plugin-email-qt6
-        google-opensans-fonts nemo-theme-glacier libubsan1
+        google-opensans-fonts nemo-theme-glacier libubsan1 nemo-qml-plugin-dbus
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build
