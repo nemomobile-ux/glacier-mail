@@ -153,7 +153,8 @@ Page {
                     width: Theme.itemHeightSmall
                     height: Theme.itemHeightSmall
                     anchors.verticalCenter: parent.verticalCenter
-                    source: provider && provider.iconName ? provider.iconName : "image://theme/envelope-o"
+                    source: provider && provider.iconName ? provider.iconName
+                                                          : "image://theme/envelope-o?" + Theme.textColor
                 }
                 Label {
                     anchors.left: icon.right
