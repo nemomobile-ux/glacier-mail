@@ -11,10 +11,10 @@ jobs:
     with:
       package: glacier-mail
       # The UI steps need a session bus, the SQLite driver of the QMF mail store, the QML modules the app imports, the
-      # font and the icons of the theme
+      # font and the icons of the theme; Qt Quick Test for ut_themecolors
       extra-packages: >-
         dbus-1 qt6-sql-sqlite qt6-declarative-imports qtquickcontrols-nemo nemo-qml-plugin-email-qt6
-        google-opensans-fonts nemo-theme-glacier libubsan1 nemo-qml-plugin-dbus
+        google-opensans-fonts nemo-theme-glacier libubsan1 nemo-qml-plugin-dbus cmake(Qt6QuickTest)
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build
